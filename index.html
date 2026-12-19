@@ -1,0 +1,29 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>椭圆曲线与判别式</title>
+<style>body{max-width:580px;margin:auto;padding:16px;font:16px/1.6 system-ui;color:#193452;background:#f6f8fa}h2{margin:0}canvas{display:block;width:100%;background:white;border-radius:14px;margin:10px 0}button{border:1px solid #ccd9e5;border-radius:9px;background:white;color:inherit;padding:8px;cursor:pointer;font-size:15px}button.active{background:#183654;color:white}nav{display:flex;gap:5px;flex-wrap:wrap}label{display:flex;align-items:center;gap:12px;margin:10px 0}input{flex:1;accent-color:#087e74}output{width:50px}strong{font-size:19px}small{color:#52667b}header{display:flex;gap:4px;background:#e6ebf1;padding:4px;border-radius:12px;margin:0 0 14px}header a{color:#354e63;flex:1;text-align:center;text-decoration:none;font-size:15px;padding:7px 0;border-radius:9px}header a[aria-current]{background:white;color:#075d52;font-weight:650;box-shadow:0 1px 4px #1227401a}select{appearance:none;padding-right:24px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1L7 7L13 1' stroke='%23354e63' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 7px center}small{font-size:14px}</style><header><a href="./index.html" aria-current="page">实数 · 判别式</a><a href="./groups/index.html">模 11 · 点加法</a></header>
+<h2 id=eq></h2><small>Δ = −16(4a³ + 27b²)　·　圆点标出实根</small>
+<canvas width=1200 height=960 id=g></canvas><strong id=msg></strong><div id=hint></div>
+<label>a<input id=a type=range min=-4 max=2 value=-3 step=.01><output id=va></output></label>
+<label>b<input id=b type=range min=-4 max=4 value=1 step=.01><output id=vb></output></label>
+<nav></nav><p>先固定 a = −3，把 b 从 1 拖到 3。观察 x = 1 附近的缺口如何闭合，再试试从 −1 拖到 −3。</p>
+<script>
+const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),A=$('#a'),B=$('#b');
+const presets=[['两支',-3,1],['交叉',-3,2],['一支',-3,3],['孤立点',-3,-2],['尖点',0,0]];
+for(let [name,a,b] of presets){let el=document.createElement('button');el.textContent=name;el.onclick=()=>{A.value=a;B.value=b;draw()};$('nav').append(el)}
+function draw(){
+let a=+A.value,b=+B.value,D=-16*(4*Math.round(a*100)**3+2700*Math.round(b*100)**2)/1e6,c=D>0?'#008576':D<0?'#365bbc':'#bf511c';
+document.querySelectorAll('button').forEach((e,i)=>e.classList.toggle('active',a==presets[i][1]&&b==presets[i][2]));
+$('#va').value=a;$('#vb').value=b;
+function term(v,x){return v?(v<0?' − ':' + ')+(x&&Math.abs(v)==1?'':Math.abs(v))+x:''}
+$('#eq').textContent='y² = x³'+term(a,'x')+term(b,'');
+let [t,h]=D>0?['两支','三个不同实根。左边形成闭环，右边无限延伸。']:D<0?['一支','只有一个实根，上下两半在这里相接。']:b>0?['交叉点','两个实根合并，曲线在重根处交叉。']:b<0?['孤立点','左边的闭环缩成一个点。']:['尖点','三个根重合在原点，上下两半有相同的切线。'];
+$('#msg').textContent='Δ = '+D+'　'+t;$('#msg').style.color=c;$('#hint').textContent=h;
+let p=ctx;p.setTransform(1,0,0,1,600,480);p.clearRect(-600,-480,1200,960);
+for(let i=-4;i<=4;i++){p.strokeStyle=i?'#e5ebf0':'#96aabd';p.lineWidth=i?2:3;p.beginPath();p.moveTo(i*140,-480);p.lineTo(i*140,480);p.moveTo(-600,i*140);p.lineTo(600,i*140);p.stroke();p.fillStyle='#6a8196';p.font='30px sans-serif';if(i&&Math.abs(i)<4){p.fillText(i,140*i-10,40);p.fillText(i,10,-140*i+10)}}
+let f=x=>x**3+a*x+b,u=Math.sqrt(-a/3),cuts=a<0?[-4.3,-u,u,4.3]:[-4.3,4.3],roots=[];
+if(!D)roots=a?[-2*Math.cbrt(b/2),Math.cbrt(b/2)].sort((x,y)=>x-y):[0];
+else for(let i=1;i<cuts.length;i++){let l=cuts[i-1],r=cuts[i];if(f(l)*f(r)>0)continue;for(let j=0;j<55;j++){let m=(l+r)/2;if(f(m)==0){l=r=m;break}if(f(l)*f(m)<0)r=m;else l=m}roots.push((l+r)/2)}
+p.strokeStyle=c;p.lineWidth=8;p.lineJoin='round';
+roots.forEach((l,i)=>{let r=roots[i+1]??4.3;if(f((l+r)/2)<0)return;for(let s of [-1,1]){p.beginPath();for(let j=0;j<=900;j++){let x=l+(r-l)*Math.sin(j*Math.PI/1800)**2;p.lineTo(140*x,s*140*Math.sqrt(Math.max(0,f(x))))}p.stroke()}});
+for(let x of roots){p.beginPath();p.arc(x*140,0,13,0,7);p.fillStyle=c;p.fill();p.strokeStyle='white';p.lineWidth=3;p.stroke()}}
+A.oninput=B.oninput=draw;draw()
+</script></html>
